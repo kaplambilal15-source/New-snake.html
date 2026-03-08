@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Snake V3</title>
+
+<style>
+
+body{
+background:#0f172a;
+color:white;
+text-align:center;
+font-family:Arial;
+margin:0;
+}
+
+canvas{
+background:#020617;
+border:3px solid #22c55e;
+margin-top:10px;
+}
+
+#menu{
+margin-top:120px;
+}
+
+button{
+padding:12px 25px;
+font-size:18px;
+border:none;
+border-radius:10px;
+background:#22c55e;
+color:black;
+margin:10px;
+}
+
+#scoreboard{
+margin-top:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="menu">
+
+<h1>🐍 Snake V3</h1>
+
+<button onclick="startGame()">Start Game</button>
+
+</div>
+
+<div id="gameUI" style="display:none">
+
+<div id="scoreboard">
+Score: <span id="score">0</span>
+|
+High Score: <span id="high">0</span>
+</div>
+
+<canvas id="game" width="320" height="320"></canvas>
+
+<br>
+
+<button onclick="restart()">Restart</button>
+
+</div>
+
+<script>
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let grid = 16;
+let snake;
+let food;
+let dx;
+let dy;
+let score;
+let gameLoop;
+let speed = 140;
+
+let highScore = localStorage.getItem("snakeHigh") || 0;
+document.getElementById("high").innerText = highScore;
+
+function startGame(){
+
+document.getElementById("menu").style.display="none";
+document.getElementById("gameUI").style.display="block";
+
+restart();
+
+}
+
+function restart(){
+
+snake=[{x:160,y:160}];
+
+dx=grid;
+dy=0;
+
+score=0;
+speed=140;
+
+food=randomFood();
+
+document.getElementById("score").innerText=0;
+
+clearInterval(gameLoop);
+gameLoop=setInterval(draw,speed);
+
+}
+
+function randomFood(){
+
+return{
+
+x:Math.floor(Math.random()*20)*grid,
+y:Math.floor(Math.random()*20)*grid
+
+}
+
+}
+
+function draw(){
+
+let head={
+x:snake[0].x+dx,
+y:snake[0].y+dy
+};
+
+if(
+head.x<0||
+head.y<0||
+head.x>=canvas.width||
+head.y>=canvas.height||
+snakeCollision(head)
+){
+
+gameOver();
+return;
+
+}
+
+snake.unshift(head);
+
+if(head.x==food.x && head.y==food.y){
+
+score++;
+
+document.getElementById("score").innerText=score;
+
+food=randomFood();
+
+speed*=0.97;
+
+clearInterval(gameLoop);
+gameLoop=setInterval(draw,speed);
+
+}else{
+
+snake.pop();
+
+}
+
+ctx.fillStyle="#020617";
+ctx.fillRect(0,0,canvas.width,canvas.height);
+
+for(let i=0;i<snake.length;i++){
+
+ctx.fillStyle=i==0?"#22c55e":"#4ade80";
+
+ctx.fillRect(snake[i].x,snake[i].y,grid,grid);
+
+}
+
+ctx.fillStyle="#ef4444";
+ctx.fillRect(food.x,food.y,grid,grid);
+
+}
+
+function snakeCollision
